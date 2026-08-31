@@ -1,17 +1,14 @@
 # 🌽 Precision Nitrogen Management (PNM) Evaluation
 
-This folder contains the final agronomic and economic evaluation of alternative nitrogen (N) management strategies. The workflow uses outputs generated from the previous analytical steps to compare **farmer practice (FP)**, alternative N-management scenarios, implemented **precision nitrogen management (PNM)**, and the estimated **economic optimum**. The main objectives are to quantify:
+This folder contains the final agronomic and economic evaluation of alternative nitrogen (N) management strategies within the on-farm precision nitrogen management framework.
 
-- total N input;
-- grain yield;
-- partial factor productivity of applied N (PFPN);
-- partial profit;
-- economic gain relative to FP;
-- PNM economic potential;
-- realized economic benefit;
-- potential capture;
-- remaining economic opportunity; and
-- spatial profit-potential zones.
+The analysis uses outputs generated in the preceding repository folders to compare **farmer practice (FP)**, alternative N-management scenarios, implemented **precision nitrogen management (PNM)**, and the estimated **economic optimum**.
+
+The framework evaluates not only whether a PNM strategy improves performance relative to FP, but also:
+
+- how much economic opportunity exists;
+- how much of that opportunity is realized by implemented PNM; and
+- how much opportunity remains for further improvement.
 
 ---
 
@@ -19,7 +16,6 @@ This folder contains the final agronomic and economic evaluation of alternative 
 
 ```text
 05_PNM_evaluation/
-│
 ├── 01_PNM_Evaluation.ipynb
 └── README.md
 ```
@@ -28,17 +24,30 @@ This folder contains the final agronomic and economic evaluation of alternative 
 
 [`01_PNM_Evaluation.ipynb`](01_PNM_Evaluation.ipynb)
 
+The notebook evaluates:
+
+- total applied N;
+- grain yield;
+- partial factor productivity of applied N (PFPN);
+- partial profit;
+- profit difference relative to FP;
+- PNM economic potential;
+- realized economic benefit;
+- potential capture;
+- remaining economic opportunity; and
+- cumulative spatial profit-potential zones.
+
 ---
 
 # 🔄 Overall Workflow
 
 ```text
 03_N_response
-Grid-specific EONR
+Grid-specific AONR/EONR
         │
         ▼
 04_multiscale_analysis
-Block- and grid-level information
+Block- and grid-level summaries
         │
         ▼
 05_PNM_evaluation
@@ -72,11 +81,11 @@ Spatial Profit-Potential Zones
 
 ---
 
-# 1️⃣ Input Data
+# 1️⃣ Upstream Inputs
 
-The notebook uses outputs generated in the previous repository folders. From:
+The notebook uses outputs generated in the previous analytical folders.
 
-[`04_multiscale_analysis`](../04_multiscale_analysis/)
+From [`04_multiscale_analysis`](../04_multiscale_analysis/):
 
 ```text
 outputs/multiscale/
@@ -85,22 +94,24 @@ outputs/multiscale/
 └── block_onr_summary.csv
 ```
 
-and from:
-
-[`03_N_response`](../03_N_response/)
+From [`03_N_response`](../03_N_response/):
 
 ```text
 outputs/n_response/
 └── grid_AONR_EONR_summary.csv
 ```
 
-The grid-specific economic optimum is based on the EONR estimated using the selected **Stacking ML** workflow.
+The grid-specific economic optimum is based by default on the EONR derived using the **Stacking ML** strategy.
+
+```python
+OPTIMUM_STRATEGY = "Stacking"
+```
 
 ---
 
 # 2️⃣ N-Management Scenarios
 
-The evaluated management scenarios differ among site-years.
+The evaluated N-management scenarios differ among the three site-years.
 
 ## Site 1 — 2023
 
@@ -138,123 +149,180 @@ PNM
 Economic optimum
 ```
 
-The implemented PNM scenario represents the integration of the actual variable-rate N treatments assigned within the field.
+The notebook supports multiple treatment aliases because abbreviated treatment names were used in some original computational files.
+
+For site-years containing variable-rate N treatments, the **implemented PNM scenario** represents the integration of the actual PNM treatment assigned to each spatial unit.
 
 ---
 
-# 3️⃣ Agronomic Performance
+# 3️⃣ Grid-Level Scenario Evaluation
 
-Agronomic performance is evaluated using:
+For each available management scenario, the notebook extracts or constructs grid-level:
+
+```text
+N rate
+Grain yield
+PFPN
+Partial profit
+```
+
+The general grid-level structure is:
+
+```text
+Grid i
+├── Farmer Practice
+├── Alternative N Scenario(s)
+├── Implemented PNM
+└── Economic Optimum
+```
+
+The **economic optimum** is obtained from the grid-specific EONR generated in `03_N_response`.
+
+When precomputed PNM scenario variables are unavailable, the notebook attempts to reconstruct implemented PNM from the treatment actually assigned to each grid and its corresponding modeled treatment performance.
+
+---
+
+# 4️⃣ Block-Level Scenario Evaluation
+
+Block-scale scenarios are constructed from the treatment summaries generated in `04_multiscale_analysis`.
+
+Both:
+
+```text
+Observed block performance
+```
+
+and:
+
+```text
+ML-predicted block performance
+```
+
+are retained.
+
+For each block and management scenario, the following variables are summarized:
 
 ```text
 Total N
-Grain Yield
+Grain yield
 PFPN
+Partial profit
 ```
+
+Implemented PNM is constructed by integrating the actual variable-rate N treatments represented within each block.
+
+The predicted block economic optimum uses the ML-derived block EONR generated during the multiscale analysis.
 
 ---
 
-## Total Applied Nitrogen
+# 5️⃣ Total Applied Nitrogen
 
-Total N represents the total fertilizer N applied under each management scenario. For grid \(i\):
+Total N represents the total fertilizer N applied under a management scenario.
 
-$$
-N_i = N_{\mathrm{preplant},i}
-+ N_{\mathrm{sidedress},i}
-+ N_{\mathrm{starter},i}
-$$
+For grid `i`:
+
+```math
+N_i
+=
+N_{\mathrm{preplant},i}
++
+N_{\mathrm{sidedress},i}
++
+N_{\mathrm{starter},i}
+```
 
 where:
 
-- \(N_i\) = total applied N;
-- \(N_{\mathrm{preplant},i}\) = preplant N;
-- \(N_{\mathrm{sidedress},i}\) = sidedress N;
-- \(N_{\mathrm{starter},i}\) = starter N.
+- `N_i` = total applied N;
+- `N_preplant,i` = preplant N;
+- `N_sidedress,i` = sidedress N; and
+- `N_starter,i` = starter N.
 
 ---
 
-# 4️⃣ Partial Factor Productivity of Applied N
+# 6️⃣ Partial Factor Productivity of Applied N
 
-Partial factor productivity of applied N (\(\mathrm{PFP_N}\)) measures grain production per unit of fertilizer N applied.
+Partial factor productivity of applied N (**PFPN**) represents grain production per unit of fertilizer N applied.
 
-For analytical unit \(i\):
+For analytical unit `i`:
 
-$$
+```math
 \mathrm{PFP}_{N,i}
 =
 \frac{Y_i}{N_i}
-$$
+```
 
 where:
 
-- \(Y_i\) = grain yield;
-- \(N_i\) = total applied N.
+- `Y_i` = grain yield on a mass basis; and
+- `N_i` = total applied N.
 
-Higher \(\mathrm{PFP_N}\) indicates greater grain production per unit of applied N.
+Higher PFPN indicates greater grain production per unit of applied fertilizer N.
 
 ---
 
-# 5️⃣ Economic Performance
+# 7️⃣ Partial Profit
 
-Partial profit is calculated as grain revenue minus fertilizer N cost. For N-management scenario \(s\):
+Partial profit is calculated as grain revenue minus fertilizer N cost.
 
-$$
+For grid `i` under management scenario `s`:
+
+```math
 \Pi_{i,s}
 =
 P_Y Y_{i,s}
 -
 P_N N_{i,s}
-$$
+```
 
 where:
 
-- \(\Pi_{i,s}\) = partial profit for grid \(i\) under scenario \(s\);
-- \(P_Y\) = grain price;
-- \(Y_{i,s}\) = grain yield;
-- \(P_N\) = fertilizer N price;
-- \(N_{i,s}\) = applied N rate.
+- `Π_i,s` = partial profit;
+- `P_Y` = grain price;
+- `Y_i,s` = grain yield;
+- `P_N` = fertilizer N price; and
+- `N_i,s` = applied N rate.
+
+Only grain revenue and fertilizer N cost are included because the remaining production costs are assumed to be unchanged among the compared N-management scenarios.
 
 ---
 
-# 6️⃣ Profit Difference Relative to Farmer Practice
+# 8️⃣ Profit Difference Relative to Farmer Practice
 
-Farmer practice (FP) is used as the primary economic reference. The profit difference for scenario \(s\) is:
+Farmer practice (**FP**) is used as the primary economic reference.
 
-$$
+For management scenario `s`:
+
+```math
 \Delta \Pi_{i,s}
 =
 \Pi_{i,s}
 -
 \Pi_{i,\mathrm{FP}}
-$$
+```
 
-where:
+A positive value indicates greater profit than FP:
 
-- \(\Pi_{i,s}\) = profit under management scenario \(s\);
-- \(\Pi_{i,\mathrm{FP}}\) = profit under farmer practice.
-
-Interpretation:
-
-$$
+```math
 \Delta \Pi_{i,s} > 0
-$$
+```
 
-indicates an economic improvement relative to FP, whereas
+A negative value indicates lower profit than FP:
 
-$$
+```math
 \Delta \Pi_{i,s} < 0
-$$
-
-indicates lower economic performance than FP.
+```
 
 ---
 
-# 7️⃣ Economic Optimum
+# 9️⃣ Economic Optimum
 
-The economic optimum represents management at the grid-specific EONR estimated from the fitted yield–N response. For grid \(i\):
+The economic optimum represents management at the grid-specific **economic optimum nitrogen rate (EONR)** estimated from the fitted yield–N response.
 
-$$
-N^{*}_{i}
+For grid `i`:
+
+```math
+N_i^{*}
 =
 \operatorname*{arg\,max}_{N}
 \left[
@@ -262,102 +330,173 @@ P_Y \hat{Y}_i(N)
 -
 P_N N
 \right]
-$$
+```
 
 where:
 
-- \(N^{*}_{i}\) = grid-specific EONR;
-- \(\hat{Y}_i(N)\) = fitted yield response to N;
-- \(P_Y\) = grain price;
-- \(P_N\) = fertilizer N price.
+- `N_i*` = grid-specific EONR;
+- `Ŷ_i(N)` = fitted yield response at N rate `N`;
+- `P_Y` = grain price; and
+- `P_N` = fertilizer N price.
 
 The corresponding optimum profit is:
 
-$$
-\Pi^{*}_i
+```math
+\Pi_i^{*}
 =
-P_Y\hat{Y}_i(N^{*}_{i})
+P_Y \hat{Y}_i
+\left(
+N_i^{*}
+\right)
 -
-P_NN^{*}_{i}
-$$
+P_N N_i^{*}
+```
 
 This represents the attainable economic benchmark for each grid.
 
 ---
 
-# 8️⃣ PNM Economic Potential
+# 🔟 PNM Economic Potential
 
-PNM potential represents the maximum economic improvement available relative to farmer practice. For grid \(i\):
+PNM economic potential represents the maximum estimated profit improvement available relative to farmer practice.
 
-$$
+For grid `i`:
+
+```math
 \mathrm{Potential}_i
 =
-\Pi^{*}_i
+\Pi_i^{*}
 -
 \Pi_{i,\mathrm{FP}}
-$$
+```
 
 where:
 
-- \(\Pi^{*}_i\) = profit under the grid-specific economic optimum;
-- \(\Pi_{i,\mathrm{FP}}\) = profit under farmer practice.
+- `Π_i*` = profit under the grid-specific economic optimum; and
+- `Π_i,FP` = profit under farmer practice.
 
-A larger positive value indicates greater opportunity for improving N management.
+A larger positive potential indicates greater opportunity for economically improving N management.
 
 ---
 
-# 9️⃣ Realized PNM Benefit
+# 1️⃣1️⃣ Realized PNM Benefit
 
-The realized benefit represents the economic gain actually achieved by implemented PNM relative to FP.
+The realized benefit represents the economic gain actually achieved by implemented PNM relative to farmer practice.
 
-For grid \(i\):
+For grid `i`:
 
-$$
+```math
 \mathrm{Realized}_i
 =
 \Pi_{i,\mathrm{PNM}}
 -
 \Pi_{i,\mathrm{FP}}
-$$
+```
 
 where:
 
-- \(\Pi_{i,\mathrm{PNM}}\) = profit under implemented PNM;
-- \(\Pi_{i,\mathrm{FP}}\) = profit under farmer practice.
+- `Π_i,PNM` = profit under implemented PNM; and
+- `Π_i,FP` = profit under farmer practice.
+
+A positive realized benefit indicates that implemented PNM increased profit relative to FP.
 
 ---
 
-# 🔟 Remaining Economic Opportunity
+# 1️⃣2️⃣ Remaining Economic Opportunity
 
-Remaining opportunity represents the economic potential that was **not captured** by implemented PNM. For grid \(i\):
+Remaining opportunity represents the economic potential that was **not captured** by implemented PNM.
 
-$$
+For grid `i`:
+
+```math
 \mathrm{Remaining}_i
 =
-\Pi^{*}_i
+\Pi_i^{*}
 -
 \Pi_{i,\mathrm{PNM}}
-$$
+```
 
 Equivalently:
 
-$$
+```math
 \mathrm{Remaining}_i
 =
 \mathrm{Potential}_i
 -
 \mathrm{Realized}_i
-$$
+```
 
-This metric identifies locations where further improvement in N recommendations may provide additional economic benefit.
+This metric identifies locations where further improvement in N recommendations could potentially increase economic returns.
 
 ---
 
-# 1️⃣1️⃣ Area-Weighted Aggregation
+# 1️⃣3️⃣ Relationship Among PNM Economic Metrics
 
-Because grids and blocks may differ in retained area, agronomic and economic metrics are summarized using area-weighted means. For any variable \(X\):
+The three PNM benchmarking metrics are directly related:
 
-$$
+```math
+\mathrm{Potential}_i
+=
+\mathrm{Realized}_i
++
+\mathrm{Remaining}_i
+```
+
+Substituting the corresponding profit terms:
+
+```math
+\Pi_i^{*}
+-
+\Pi_{i,\mathrm{FP}}
+=
+\left(
+\Pi_{i,\mathrm{PNM}}
+-
+\Pi_{i,\mathrm{FP}}
+\right)
++
+\left(
+\Pi_i^{*}
+-
+\Pi_{i,\mathrm{PNM}}
+\right)
+```
+
+Conceptually:
+
+```text
+Farmer Practice (FP)
+       │
+       │──────────── Total PNM Potential ────────────│
+       │                                             │
+       ▼                                             ▼
+Implemented PNM                             Economic Optimum
+       │                                             │
+       │────── Realized Benefit ──────│              │
+       │                              │              │
+       │                              └──────────────┘
+       │                                      │
+       └──────────────────────────────────────┘
+                                              │
+                                              ▼
+                                   Remaining Opportunity
+```
+
+The framework therefore distinguishes between:
+
+1. the total economic opportunity available;
+2. the portion captured by implemented PNM; and
+3. the portion remaining for future improvement.
+
+---
+
+# 1️⃣4️⃣ Area-Weighted Aggregation
+
+Because grids and blocks may differ in retained spatial area, agronomic and economic metrics are summarized using area-weighted means.
+
+For any variable `X`:
+
+```math
 \bar{X}_{w}
 =
 \frac{
@@ -365,21 +504,21 @@ $$
 }{
 \sum_{i=1}^{n} A_i
 }
-$$
+```
 
 where:
 
-- \(X_i\) = value for analytical unit \(i\);
-- \(A_i\) = retained area of analytical unit \(i\);
-- \(n\) = number of analytical units.
+- `X_i` = metric value for analytical unit `i`;
+- `A_i` = retained area of analytical unit `i`; and
+- `n` = number of valid analytical units.
 
-Area weighting is applied to:
+Area weighting is applied when summarizing:
 
 ```text
 Total N
-Yield
+Grain yield
 PFPN
-Profit
+Partial profit
 PNM potential
 Realized benefit
 Remaining opportunity
@@ -387,11 +526,13 @@ Remaining opportunity
 
 ---
 
-# 1️⃣2️⃣ Potential Capture
+# 1️⃣5️⃣ Potential Capture
 
-Potential capture represents the proportion of available economic potential realized by implemented PNM. It is calculated using **area-weighted aggregate gains**, rather than by averaging grid-level percentages.
+Potential capture represents the proportion of available economic potential realized by implemented PNM.
 
-$$
+It is calculated from **area-weighted aggregate gains**, rather than by averaging individual grid-level percentages.
+
+```math
 \mathrm{Potential\ Capture}
 =
 100
@@ -401,17 +542,17 @@ $$
 }{
 \overline{\mathrm{Potential}}_{w}
 }
-$$
+```
 
 Equivalently:
 
-$$
+```math
 \mathrm{Potential\ Capture}
 =
 100
 \times
 \frac{
-\displaystyle\sum_{i=1}^{n}
+\sum_{i=1}^{n}
 A_i
 \left(
 \Pi_{i,\mathrm{PNM}}
@@ -419,166 +560,194 @@ A_i
 \Pi_{i,\mathrm{FP}}
 \right)
 }{
-\displaystyle\sum_{i=1}^{n}
+\sum_{i=1}^{n}
 A_i
 \left(
-\Pi^{*}_{i}
+\Pi_i^{*}
 -
 \Pi_{i,\mathrm{FP}}
 \right)
 }
-$$
-
-where \(A_i\) is the retained area of grid \(i\).
-
-This formulation ensures that larger management areas contribute proportionally to field-level economic performance.
-
----
-
-# 1️⃣3️⃣ PNM Evaluation Framework
-
-The relationship among the economic metrics is:
-
-$$
-\mathrm{Potential}
-=
-\mathrm{Realized}
-+
-\mathrm{Remaining}
-$$
-
-or:
-
-$$
-\Pi^{*}
--
-\Pi_{\mathrm{FP}}
-=
-\left(
-\Pi_{\mathrm{PNM}}
--
-\Pi_{\mathrm{FP}}
-\right)
-+
-\left(
-\Pi^{*}
--
-\Pi_{\mathrm{PNM}}
-\right)
-$$
-
-Conceptually:
-
-```text
-Farmer Practice
-      │
-      │────────────── PNM Potential ──────────────│
-      │                                            │
-      ▼                                            ▼
-Implemented PNM                           Economic Optimum
-      │                                            │
-      │──── Realized Benefit ────│                 │
-      │                          │                 │
-      └──────────────────────────┴─────────────────┘
-                        │
-                        ▼
-               Remaining Opportunity
 ```
 
-This distinguishes:
-
-- the total economic opportunity available;
-- the portion captured by current PNM; and
-- the portion remaining for future improvement.
+This formulation ensures that management units contribute according to their retained spatial area.
 
 ---
 
-# 1️⃣4️⃣ Profit-Potential Zones
+# 1️⃣6️⃣ Scenario-Specific Field Performance
 
-Spatial heterogeneity in economic opportunity is evaluated using cumulative profit-potential zones. Let:
+For management scenario `s`, area-weighted N rate is:
 
-$$
+```math
+\bar{N}_{s}
+=
+\frac{
+\sum_{i=1}^{n} A_i N_{i,s}
+}{
+\sum_{i=1}^{n} A_i
+}
+```
+
+Area-weighted grain yield is:
+
+```math
+\bar{Y}_{s}
+=
+\frac{
+\sum_{i=1}^{n} A_i Y_{i,s}
+}{
+\sum_{i=1}^{n} A_i
+}
+```
+
+Area-weighted PFPN is:
+
+```math
+\overline{\mathrm{PFP}_{N,s}}
+=
+\frac{
+\sum_{i=1}^{n} A_i \mathrm{PFP}_{N,i,s}
+}{
+\sum_{i=1}^{n} A_i
+}
+```
+
+Area-weighted partial profit is:
+
+```math
+\bar{\Pi}_{s}
+=
+\frac{
+\sum_{i=1}^{n} A_i \Pi_{i,s}
+}{
+\sum_{i=1}^{n} A_i
+}
+```
+
+The field-level profit difference relative to FP is:
+
+```math
+\Delta \bar{\Pi}_{s}
+=
+\bar{\Pi}_{s}
+-
+\bar{\Pi}_{\mathrm{FP}}
+```
+
+---
+
+# 1️⃣7️⃣ Grid-Level Economic Potential
+
+For each grid, the potential economic gain relative to FP is defined as:
+
+```math
 G_i
 =
-\Pi^{*}_i
+\Pi_i^{*}
 -
 \Pi_{i,\mathrm{FP}}
-$$
+```
 
-where \(G_i\) is the potential profit gain for grid \(i\).
+where `G_i` represents the economic opportunity associated with moving from FP to the estimated grid-specific economic optimum.
 
-The zones are defined as:
-
-### Whole Field
-
-$$
-\mathcal{Z}_{\mathrm{WF}}
-=
-\{i : \text{all valid grids}\}
-$$
-
-### Moderate Potential
-
-$$
-\mathcal{Z}_{25}
-=
-\{i : G_i \geq 25\ \$/\mathrm{ha}\}
-$$
-
-### High Potential
-
-$$
-\mathcal{Z}_{50}
-=
-\{i : G_i \geq 50\ \$/\mathrm{ha}\}
-$$
-
-### Very High Potential
-
-$$
-\mathcal{Z}_{75}
-=
-\{i : G_i \geq 75\ \$/\mathrm{ha}\}
-$$
-
-Therefore:
-
-$$
-\mathcal{Z}_{75}
-\subseteq
-\mathcal{Z}_{50}
-\subseteq
-\mathcal{Z}_{25}
-\subseteq
-\mathcal{Z}_{\mathrm{WF}}
-$$
-
-The zones are therefore **cumulative rather than mutually exclusive**.
+This grid-level quantity is subsequently used to define spatial **profit-potential zones**.
 
 ---
 
-# 1️⃣5️⃣ Area Share of Profit-Potential Zones
+# 1️⃣8️⃣ Profit-Potential Zones
 
-For zone \(z\), area share is calculated as:
+Spatial heterogeneity in economic opportunity is evaluated using cumulative profit-potential zones.
 
-$$
-\mathrm{AreaShare}_z
+The zones are defined according to grid-specific economic potential.
+
+| Zone | Definition |
+|---|---|
+| **Whole field** | All valid grids |
+| **Moderate** | Potential ≥ $25 ha⁻¹ |
+| **High** | Potential ≥ $50 ha⁻¹ |
+| **Very High** | Potential ≥ $75 ha⁻¹ |
+
+Mathematically, the whole-field zone is:
+
+```math
+\mathcal{Z}_{\mathrm{WF}}
+=
+\left\{
+i :
+i \text{ is a valid grid}
+\right\}
+```
+
+The moderate-potential zone is:
+
+```math
+\mathcal{Z}_{25}
+=
+\left\{
+i :
+G_i \geq 25
+\right\}
+```
+
+The high-potential zone is:
+
+```math
+\mathcal{Z}_{50}
+=
+\left\{
+i :
+G_i \geq 50
+\right\}
+```
+
+The very-high-potential zone is:
+
+```math
+\mathcal{Z}_{75}
+=
+\left\{
+i :
+G_i \geq 75
+\right\}
+```
+
+The thresholds in the equations above are expressed in **$ ha⁻¹**.
+
+Because these zones are cumulative:
+
+```math
+\mathcal{Z}_{75}
+\subseteq
+\mathcal{Z}_{50}
+\subseteq
+\mathcal{Z}_{25}
+\subseteq
+\mathcal{Z}_{\mathrm{WF}}
+```
+
+Therefore, a grid classified in the Very High zone is also included in the High, Moderate, and Whole-field zones.
+
+---
+
+# 1️⃣9️⃣ Area Share of Profit-Potential Zones
+
+For profit-potential zone `z`, its proportion of the analyzed field area is calculated as:
+
+```math
+\mathrm{AreaShare}_{z}
 =
 100
 \times
 \frac{
-\displaystyle\sum_{i \in z} A_i
+\sum_{i \in z} A_i
 }{
-\displaystyle\sum_{i=1}^{n} A_i
+\sum_{i=1}^{n} A_i
 }
-$$
+```
 
-where:
+where `A_i` is the retained area of grid `i`.
 
-- \(A_i\) = retained grid area;
-- \(z\) = selected profit-potential zone.
-
-For every zone, the following metrics are summarized:
+For each profit-potential zone, the notebook summarizes:
 
 ```text
 Area
@@ -591,101 +760,121 @@ Remaining opportunity
 
 ---
 
-# 1️⃣6️⃣ Scenario-Specific Field Performance
+# 2️⃣0️⃣ Potential Capture Within Profit-Potential Zones
 
-For management scenario \(s\), the area-weighted field-level N rate is:
+Potential capture is calculated independently for each cumulative profit-potential zone.
 
-$$
-\bar{N}_{s}
+For zone `z`:
+
+```math
+\mathrm{Capture}_{z}
 =
+100
+\times
 \frac{
-\sum_i A_iN_{i,s}
-}{
-\sum_iA_i
-}
-$$
-
-Area-weighted yield is:
-
-$$
-\bar{Y}_{s}
-=
-\frac{
-\sum_i A_iY_{i,s}
-}{
-\sum_iA_i
-}
-$$
-
-Area-weighted PFPN is:
-
-$$
-\overline{\mathrm{PFP_N}}_{s}
-=
-\frac{
-\sum_i A_i\mathrm{PFP}_{N,i,s}
-}{
-\sum_iA_i
-}
-$$
-
-and area-weighted profit is:
-
-$$
-\bar{\Pi}_{s}
-=
-\frac{
-\sum_i A_i\Pi_{i,s}
-}{
-\sum_iA_i
-}
-$$
-
-The field-level profit difference relative to FP is:
-
-$$
-\Delta\bar{\Pi}_{s}
-=
-\bar{\Pi}_{s}
+\sum_{i \in z}
+A_i
+\left(
+\Pi_{i,\mathrm{PNM}}
 -
-\bar{\Pi}_{\mathrm{FP}}
-$$
+\Pi_{i,\mathrm{FP}}
+\right)
+}{
+\sum_{i \in z}
+A_i
+\left(
+\Pi_i^{*}
+-
+\Pi_{i,\mathrm{FP}}
+\right)
+}
+```
+
+This provides a spatially targeted measure of how effectively implemented PNM captures the economic opportunity available in areas with different levels of profit potential.
 
 ---
 
-# 1️⃣7️⃣ Unit Conversion
+# 2️⃣1️⃣ Interpretation of the PNM Benchmarking Framework
 
-The computational datasets use U.S. customary units, whereas the manuscript reports results primarily in SI units. The notebook converts:
+The framework addresses three practical questions.
 
-### Nitrogen
+### How much economic opportunity exists?
 
-$$
+Measured using:
+
+```text
+PNM Potential
+```
+
+### How much of that opportunity was achieved?
+
+Measured using:
+
+```text
+Realized Benefit
+Potential Capture
+```
+
+### How much opportunity remains?
+
+Measured using:
+
+```text
+Remaining Opportunity
+```
+
+This provides a more informative evaluation than comparing implemented PNM with FP alone because poor realized performance may arise from either:
+
+```text
+Low underlying economic potential
+```
+
+or:
+
+```text
+High economic potential
+but incomplete realization
+```
+
+The framework separates these two situations.
+
+---
+
+# 2️⃣2️⃣ Unit Conversion
+
+The original computational datasets use U.S. customary units, whereas manuscript summaries are reported primarily using SI units.
+
+## Nitrogen Rate
+
+```math
 N_{\mathrm{kg\,ha^{-1}}}
 =
 1.120851156
 \times
 N_{\mathrm{lb\,ac^{-1}}}
-$$
+```
 
-### Corn Grain Yield
+## Corn Grain Yield
 
-$$
+```math
 Y_{\mathrm{t\,ha^{-1}}}
 =
 0.0627704
 \times
 Y_{\mathrm{bu\,ac^{-1}}}
-$$
+```
 
-### Economic Return
+## Economic Return
 
-$$
-\Pi_{\$/\mathrm{ha}}
+```math
+\Pi_{\mathrm{USD\,ha^{-1}}}
 =
 2.47105381
 \times
-\Pi_{\$/\mathrm{ac}}
-$$
+\Pi_{\mathrm{USD\,ac^{-1}}}
+```
+
+These conversions allow the computational outputs to be reported consistently with the manuscript.
 
 ---
 
@@ -707,7 +896,9 @@ outputs/
 
 ## `grid_scenario_performance.csv`
 
-Contains grid-level agronomic and economic performance for the available N-management scenarios. Typical variables include:
+Contains grid-level agronomic and economic performance for the available N-management scenarios.
+
+Typical variables include:
 
 ```text
 SiteYear
@@ -730,11 +921,27 @@ Profit_USD_ha
 
 Contains observed and ML-predicted block-level performance under the evaluated N-management scenarios.
 
+Typical information includes:
+
+```text
+SiteYear
+TransectID
+Analysis
+Scenario
+Area_ac
+N rate
+Yield
+PFPN
+Profit
+```
+
 ---
 
 ## `field_scenario_summary.csv`
 
-Contains area-weighted field-scale summaries of:
+Contains area-weighted field-scale summaries for each analytical approach and management scenario.
+
+The principal variables are:
 
 ```text
 Total N
@@ -748,7 +955,9 @@ Profit
 
 ## `pnm_potential_capture.csv`
 
-Contains grid-specific economic benchmarking metrics:
+Contains grid-specific economic benchmarking information.
+
+Typical variables include:
 
 ```text
 FP profit
@@ -773,7 +982,7 @@ High Potential
 Very High Potential
 ```
 
-including:
+For each zone, the output includes:
 
 ```text
 Area
@@ -792,7 +1001,7 @@ Remaining opportunity
 01_data_preprocessing
         │
         ▼
-Spatially aligned data
+Spatially aligned predictors
         │
         ▼
 02_machine_learning
@@ -804,7 +1013,9 @@ Single ML + Stacking ML + CF-DML
 03_N_response
         │
         ▼
-Yield–N response curves
+Grid-specific yield–N responses
+        │
+        ▼
 AONR and EONR
         │
         ▼
@@ -817,7 +1028,7 @@ Whole-field + Block + Grid comparison
 05_PNM_evaluation
         │
         ▼
-Agronomic and economic performance
+Agronomic and Economic Evaluation
         │
         ├── PNM Potential
         ├── Realized Benefit
@@ -836,22 +1047,26 @@ pandas
 
 ---
 
-# ⚠️ Data Availability
+# ⚠️ Reproducibility Notes
 
-The original on-farm datasets are not distributed with this repository because they are owned by participating farmers and are subject to privacy and data-sharing restrictions. Users applying this workflow to another dataset should verify:
+Before applying the workflow to another site-year or dataset, verify:
 
-- site-year definitions;
-- treatment labels;
-- farmer-practice scenario;
-- implemented PNM scenario;
-- economic-optimum scenario;
+- site-year identification;
+- treatment labels and aliases;
+- farmer-practice definition;
+- implemented PNM definition;
+- economic-optimum strategy;
 - grid and block identifiers;
 - retained grid areas;
 - N-rate units;
 - yield units;
-- fertilizer and grain prices;
-- PFPN definitions; and
-- consistency with outputs generated by `03_N_response` and `04_multiscale_analysis`.
+- profit units;
+- PFPN definition;
+- availability of FP, PNM, and economic-optimum scenarios; and
+- consistency with outputs produced by `03_N_response` and `04_multiscale_analysis`.
+
+The notebook should be run only after the required upstream outputs have been generated.
+
 
 ---
 
