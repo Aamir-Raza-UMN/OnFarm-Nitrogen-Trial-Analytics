@@ -1,1 +1,456 @@
+# 📊 Data Preprocessing Methodology
 
+This section documents the data collection, preprocessing, feature engineering, and spatial data-integration procedures used in the study:
+
+> **Methods for analyzing on-farm nitrogen trials to support precision management**
+
+The preprocessing framework integrated weather, soil, topographic, remote-sensing, management, and yield-monitor data to generate spatially aligned datasets for subsequent machine-learning and multiscale analyses.
+
+---
+
+## 🔄 Data Preparation Framework
+
+```text
+Weather Data
+     │
+Soil Data
+     │
+Topographic Data
+     │
+Remote-Sensing Data
+     │
+Management Data
+     │
+Yield-Monitor Data
+     │
+     ▼
+Data Cleaning and Feature Engineering
+     │
+     ▼
+Spatial Alignment and Extraction
+     │
+     ▼
+Point-Level and Grid-Level Analysis Datasets
+```
+
+---
+
+# 🌽 1. Yield Data Processing
+
+Corn grain yield was recorded using combine-mounted yield monitors as georeferenced point observations. Raw yield-monitor data were processed before integration with other spatial predictors. The main cleaning steps included:
+
+- Correction of grain-flow and moisture delays
+- Removal of observations with grain moisture outside **10-33%**
+- Removal of observations collected outside the harvest-speed range of **0.7-8.2 mph**
+- Standardization of grain yield to **150 g kg⁻¹ moisture**
+- Removal of yield observations outside the site-year mean ± **3 standard deviations**
+- Assignment of retained yield observations to their corresponding experimental grids and blocks
+
+Yield-monitor preprocessing in the study was performed using **USDA-ARS Yield Editor 2.0.7** before subsequent spatial processing.
+
+---
+
+# 🚜 2. Nitrogen Management Data
+
+Georeferenced as-applied nitrogen records were compiled for each site-year.
+
+As-applied records were spatially compared with the experimental treatment maps to verify:
+
+- Application location
+- Applied N rate
+- Treatment assignment
+- Preplant N application
+- Sidedress N application
+
+Invalid or missing application records were excluded before analysis.
+
+Two primary N-management variables were calculated.
+
+### Total Nitrogen Rate
+
+```text
+TotalN = Preplant N + Sidedress N
+```
+
+where `TotalN` represents total applied nitrogen in kg N ha⁻¹.
+
+### Sidedress Nitrogen Ratio
+
+```text
+RN = Sidedress N / TotalN
+```
+
+where `RN` represents the proportion of total N applied as sidedress.
+
+For experiments without sidedress N application:
+
+```text
+RN = 0
+```
+
+---
+
+# 🌱 3. Additional Management Variables
+
+Georeferenced machine records were also used to obtain:
+
+- `SeedingRate`
+- Treatment identifiers
+- Grid identifiers
+- Block identifiers
+- Site-year identifiers
+
+The principal management features used in the machine-learning dataset are:
+
+```text
+TotalN
+RN
+SeedingRate
+```
+
+---
+
+# 🛰️ 4. Remote-Sensing Data
+
+PlanetScope imagery was used to derive satellite-based information associated with the on-farm experiments.
+
+Preplant imagery was used to calculate the **Soil Brightness Index (SBI)**.
+
+Crop-stage remote-sensing observations were also used in the original experiments to support remote sensing and calibration strip (RSCS)-based variable-rate N recommendations.
+
+The principal satellite-derived soil feature used in the machine-learning analysis is:
+
+```text
+SBI
+```
+
+---
+
+# 🌎 5. Soil Data
+
+Soil properties were obtained from the **POLARIS** soil database.
+
+Three soil layers were used:
+
+```text
+0–5 cm
+5–15 cm
+15–30 cm
+```
+
+Soil properties were combined using depth-weighted averaging to represent the **0–30 cm soil profile**.
+
+The resulting soil variables include:
+
+```text
+Sand
+Clay
+Silt
+SOM
+BulkDens
+pH
+SSWC
+```
+
+where:
+
+| Variable | Description |
+|---|---|
+| `Sand` | Sand content (%) |
+| `Clay` | Clay content (%) |
+| `Silt` | Silt content (%) |
+| `SOM` | Soil organic matter (%) |
+| `BulkDens` | Soil bulk density (kg m⁻³) |
+| `pH` | Soil pH |
+| `SSWC` | Saturated soil water content (m³ m⁻³) |
+
+---
+
+# ⛰️ 6. Topographic Data
+
+Topographic variables were derived from **3-m LiDAR digital elevation models (DEMs)**.
+
+Terrain attributes used in the analysis include:
+
+```text
+RelElev
+sTPI
+TWI
+PlanCurv
+ProfCurv
+TanCurv
+Roughness
+TRI
+Slope
+AspNorth
+AspEast
+```
+
+### Relative Elevation
+
+Relative elevation was calculated as elevation above the minimum elevation within each field.
+
+```text
+RelElev = Elevation - Minimum field elevation
+```
+
+### Standardized Topographic Position Index
+
+Topographic Position Index (TPI) represents the difference between the elevation of a location and the mean elevation of its surrounding neighborhood.
+
+TPI was standardized using the field-specific standard deviation to obtain:
+
+```text
+sTPI
+```
+
+### Topographic Wetness Index
+
+Topographic Wetness Index (TWI) represents terrain-controlled potential water accumulation.
+
+```text
+TWI = ln(A / tanβ)
+```
+
+where:
+
+- `A` = specific catchment area
+- `β` = local slope angle
+
+### Aspect Transformation
+
+Because aspect is circular, aspect values were transformed into northness and eastness components:
+
+```text
+AspNorth = cos(Aspect)
+AspEast  = sin(Aspect)
+```
+
+---
+
+# 🌦️ 7. Weather Data
+
+Daily weather data were obtained from **ERA5-Land** through Google Earth Engine.
+
+The weather variables included:
+
+- Daily air temperature
+- Precipitation
+- Solar radiation
+
+Derived weather indicators included:
+
+```text
+GDD
+CHU
+Accumulated precipitation
+Mean solar radiation
+SDI
+AWDR
+```
+
+where:
+
+- `GDD` = Growing Degree Days
+- `CHU` = Crop Heat Units
+- `SDI` = Shannon Diversity Index of precipitation
+- `AWDR` = Abundant and Well-Distributed Rainfall Index
+
+Weather variables were summarized for three crop-development periods:
+
+```text
+Planting → Remote sensing
+Remote sensing → Harvest
+Planting → Harvest
+```
+
+Long-term weather conditions were also standardized relative to the **1991–2020 climate normal** using:
+
+```text
+Z = (X - μ) / σ
+```
+
+where:
+
+- `X` = site-year weather value
+- `μ` = historical mean
+- `σ` = historical standard deviation
+
+---
+
+# 📍 8. Spatial Data Extraction
+
+After yield-monitor cleaning, spatially collocated predictor variables were extracted for individual yield-monitor observations.
+
+A **3-m-radius circular mask** centered on each retained yield-monitor point was used to extract corresponding values from:
+
+- Soil layers
+- Topographic layers
+- Satellite-derived layers
+- Management layers
+
+This procedure ensured that the predictors associated with each yield observation represented approximately the same spatial location.
+
+---
+
+# 🧩 9. Point-Level Dataset
+
+The extracted spatial variables were merged with cleaned yield observations to construct the point-level dataset used for machine-learning model development and validation.
+
+A typical analysis-ready dataset contains variables such as:
+
+```text
+Site
+Year
+BlockID
+GridID
+Yield
+TotalN
+RN
+SeedingRate
+SBI
+Sand
+Clay
+Silt
+SOM
+BulkDens
+pH
+SSWC
+RelElev
+sTPI
+TWI
+PlanCurv
+ProfCurv
+TanCurv
+Roughness
+TRI
+Slope
+AspNorth
+AspEast
+```
+
+Additional site-year or weather variables may be included where required by the analytical workflow.
+
+---
+
+# 🗂️ 10. Grid-Level Dataset
+
+Predictor variables were also summarized within each retained experimental grid.
+
+The resulting grid-level dataset provides one set of representative predictor values for each grid and is used as an independent spatial dataset for model evaluation and subsequent nitrogen-response simulation.
+
+```text
+Point-level observations
+        │
+        ├── Model development
+        └── Model validation
+
+Grid-level summaries
+        │
+        └── Independent model evaluation
+             and N-response simulation
+```
+
+---
+
+# 📐 11. Block-Level Data Preparation
+
+For block-based analyses, edge buffers were removed to reduce contamination between neighboring treatments and machine passes.
+
+The study used approximately:
+
+```text
+3–5 m   across the machine swath
+9–15 m  along the travel direction
+```
+
+Retained yield-monitor observations were then aggregated by:
+
+```text
+Block × Treatment
+```
+
+to obtain representative observed yield and applied N values for each treatment within each block.
+
+---
+
+# 📦 Expected Outputs
+
+The preprocessing workflow generates analysis-ready datasets for subsequent repository components.
+
+### Point-Level Dataset
+
+Used by:
+
+```text
+../02_machine_learning/
+```
+
+for model training and validation.
+
+### Grid-Level Dataset
+
+Used for:
+
+```text
+Independent model evaluation
+Grid-specific yield prediction
+Yield–N response simulation
+AONR estimation
+EONR estimation
+```
+
+### Block-Level Dataset
+
+Used by:
+
+```text
+../04_multiscale_analysis/
+```
+
+for observed and predicted block-level treatment comparisons.
+
+---
+
+# ⚠️ Data Quality Checks
+
+Before passing processed datasets to subsequent analyses, verify that:
+
+- Coordinate reference systems are consistent among spatial layers.
+- Grid and block identifiers are correctly assigned.
+- Nitrogen application rates match treatment records.
+- Preplant and sidedress N are not double counted.
+- `TotalN` equals the sum of preplant and sidedress N.
+- `RN` is calculated correctly.
+- Yield observations have passed all cleaning criteria.
+- Soil-depth averages are calculated consistently.
+- Raster layers have compatible spatial reference information.
+- Missing or invalid records are identified before modeling.
+- Duplicate observations are removed where appropriate.
+- Predictor variable names remain consistent across site-years.
+
+---
+
+# 🔒 Data Availability
+
+The original datasets used in the study are **not included in this repository**.
+
+The datasets are owned by participating farmers and cannot be publicly distributed because of privacy and data-sharing restrictions.
+
+This directory therefore contains **data-processing scripts only**. Users should provide their own appropriately formatted input data when adapting the workflow.
+
+---
+
+# ➡️ Next Step
+
+After completing data preprocessing, the prepared point- and grid-level datasets are passed to:
+
+```text
+../02_machine_learning/
+```
+
+for individual machine-learning, stacking ensemble, and causal machine-learning analyses.
+
+---
+
+[⬅️ Back to Main Repository](../README.md)
