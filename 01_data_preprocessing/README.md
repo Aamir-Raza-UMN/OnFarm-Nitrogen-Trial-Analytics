@@ -137,9 +137,7 @@ SBI
 
 # 🌎 5. Soil Data
 
-Soil properties were obtained from the **POLARIS** soil database.
-
-Three soil layers were used:
+Soil properties were obtained from the **POLARIS** soil database. POLARIS soil data can be accessed and processed using the **XPolaris** R package: [🔗 XPolaris GitHub Repository](https://github.com/cran/XPolaris) Three soil layers were used:
 
 ```text
 0–5 cm
@@ -147,9 +145,7 @@ Three soil layers were used:
 15–30 cm
 ```
 
-Soil properties were combined using depth-weighted averaging to represent the **0–30 cm soil profile**.
-
-The resulting soil variables include:
+Soil properties were combined using depth-weighted averaging to represent the **0–30 cm soil profile**. The resulting soil variables include:
 
 ```text
 Sand
