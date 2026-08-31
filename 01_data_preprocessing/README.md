@@ -106,7 +106,7 @@ SeedingRate
 
 ---
 
-# 🛰️ 3. Remote-Sensing Data
+# 🛰️ 4. Remote-Sensing Data
 
 Preplant **PlanetScope imagery (3-m spatial resolution)** was used to characterize spatial variation in soil surface properties.
 
