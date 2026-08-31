@@ -1,6 +1,6 @@
 # 📊 Data Preprocessing Methodology
 
-This section documents the data collection, preprocessing, feature engineering, and spatial data-integration procedures used in the study:
+This section documents the data collection, preprocessing, feature engineering, and spatial data-integration procedures used in this study:
 
 > **Methods for analyzing on-farm nitrogen trials to support precision management**
 
