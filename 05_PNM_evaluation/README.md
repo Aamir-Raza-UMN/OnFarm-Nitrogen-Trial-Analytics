@@ -296,12 +296,14 @@ A negative value indicates lower profit than FP:
 
 # 9️⃣ Economic Optimum
 
-The economic optimum represents management at the grid-specific **economic optimum nitrogen rate (EONR)** estimated from the fitted yield–N response. For grid `i`:
+The economic optimum represents management at the grid-specific **economic optimum nitrogen rate (EONR)** estimated from the fitted yield–N response.
+
+For grid `i`, EONR is defined as the N rate that maximizes partial profit:
 
 ```math
 N_i^{*}
 =
-\operatorname*{arg\,max}_{N}
+\underset{N}{\mathrm{arg\,max}}
 \left[
 P_Y \hat{Y}_i(N)
 -
@@ -321,7 +323,8 @@ The corresponding optimum profit is:
 ```math
 \Pi_i^{*}
 =
-P_Y \hat{Y}_i
+P_Y
+\hat{Y}_i
 \left(
 N_i^{*}
 \right)
@@ -330,7 +333,6 @@ P_N N_i^{*}
 ```
 
 This represents the attainable economic benchmark for each grid.
-
 ---
 
 # 🔟 PNM Economic Potential
