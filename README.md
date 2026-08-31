@@ -779,7 +779,7 @@ University of Minnesota | St. Paul, MN 55108, USA<br>
 📍 School of Surveying and Land Information Engineering<br>
 Henan Polytechnic University | Jiaozuo 454000, China
 
-## Yuxin Miao, Ph.D.
+## Yuxin Miao,
 
 🌱 Precision Agriculture Center<br>
 📍 Department of Soil, Water and Climate<br>
@@ -821,9 +821,9 @@ University of Minnesota | St. Paul, MN 55108, USA
 
 We sincerely acknowledge the collaborating farmers and agricultural consultants whose participation made this on-farm research possible. We particularly thank:
 
-- **Peter Anthony — Anthony Farm**
-- **Brian Molitor — Molitor Brothers Farm**
-- **Blake Carlson — Molitor Brothers Farm**
+- **Peter Anthony - Anthony Farm**
+- **Brian Molitor - Molitor Brothers Farm**
+- **Blake Carlson - Molitor Brothers Farm**
 
 We gratefully acknowledge their contribution of **field access, farmer-owned research data, operational support, and practical knowledge** throughout the on-farm experiments. We also thank members of the **University of Minnesota Precision Agriculture group** for field and data-collection support, including:
 
@@ -858,5 +858,4 @@ Funding included support from:
 ---
 
 # 📜 License
-
-Code-use and redistribution conditions are provided in the repository `LICENSE` file, when applicable. The repository license applies only to the distributed **code and documentation**. **Farmer-owned research data are not distributed under the repository license.**
+The code, analytical workflows, and documentation provided in this repository are **owned by the Precision Agriculture Center, University of Minnesota, Twin Cities**. All rights are reserved. The materials are provided for research, academic, and educational purposes. Reuse, modification, or redistribution should appropriately acknowledge the **Precision Agriculture Center, University of Minnesota, Twin Cities**, and the associated study. The original on-farm research data are **not included in this repository**. These data are owned by the participating farmers and remain subject to applicable privacy, confidentiality, and data-sharing restrictions.
