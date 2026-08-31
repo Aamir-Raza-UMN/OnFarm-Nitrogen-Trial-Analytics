@@ -229,9 +229,7 @@ AspEast  = sin(Aspect)
 
 # 🌦️ 7. Weather Data
 
-Daily weather data were obtained from **ERA5-Land** through Google Earth Engine.
-
-The weather variables included:
+Daily weather data were obtained from **ERA5-Land** through Google Earth Engine. The weather variables included:
 
 - Daily air temperature
 - Precipitation
@@ -277,26 +275,114 @@ where:
 
 ---
 
-# 📍 8. Spatial Data Extraction
+# 📍 8. Spatial Data Structure and Extraction
 
-After yield-monitor cleaning, spatially collocated predictor variables were extracted for individual yield-monitor observations.
+Spatial data were organized at three analytical supports: **block, grid, and point levels**. The preprocessing procedure differed according to the intended analytical objective so that treatment comparison, spatial prediction, and machine-learning model development were performed at an appropriate spatial support.
 
-A **3-m-radius circular mask** centered on each retained yield-monitor point was used to extract corresponding values from:
+<p align="center">
+  <img src="Spatial%20Data.png" alt="Spatial data structure and extraction workflow" width="900">
+</p>
 
-- Soil layers
-- Topographic layers
-- Satellite-derived layers
-- Management layers
+<p align="center">
+  <em>Figure: Spatial data structure and extraction workflow used for block-, grid-, and point-level analyses.</em>
+</p>
 
-This procedure ensured that the predictors associated with each yield observation represented approximately the same spatial location.
+### (a) Block and Treatment-Grid Structure
+
+Each experimental block consisted of multiple treatment grids representing different nitrogen-management treatments. Cleaned georeferenced yield-monitor observations were assigned to their corresponding treatment grids and experimental blocks. This spatial structure was retained to support locally matched comparisons among N treatments under similar field conditions.
+
+For block-based analysis, yield observations within each treatment grid were aggregated by **block × treatment** to obtain representative observed grain yield and applied N values. These data were subsequently used for observed treatment comparisons and evaluation of model-predicted block-level responses.
+
+### (b) Grid Buffer Removal
+
+To reduce potential contamination from adjacent treatments, machine turning, treatment transitions, and boundary effects, buffer areas were removed before block- and grid-level spatial aggregation. Approximately **3–5 m across the machine swath** and **9–15 m along the travel direction** were excluded from each treatment grid. Only the retained interior portion of the grid was used in subsequent analyses. The retained grid areas were used to summarize:
+
+- Cleaned yield-monitor observations
+- Nitrogen-management information
+- Soil properties
+- Topographic attributes
+- Remote-sensing variables
+- Other spatially referenced predictors
+
+For block-based analysis, retained yield observations were aggregated by treatment within each block. For grid-based analysis, predictor variables were summarized within the retained grid area to generate representative grid-level environmental and management conditions. The resulting grid-level dataset was subsequently used for:
+
+- Independent model evaluation
+- Spatial yield prediction
+- Yield–N response simulation
+- Grid-specific AONR estimation
+- Grid-specific EONR estimation
+- Precision nitrogen management evaluation
+
+### (c) Point-Support Spatial Extraction
+
+For machine-learning model development and validation, cleaned yield-monitor observations were treated as point-level response observations. A **3-m-radius circular extraction mask** was centered on each retained yield-monitor point. Within each mask, spatially corresponding predictor information was extracted from soil, topographic, remote-sensing, and management layers. The extracted predictor values were linked with the corresponding yield observation to construct the point-level machine-learning dataset. This procedure was used to improve spatial correspondence between the yield response and its associated environmental and management predictors.
+
+The principal variables included:
+
+| Category | Variables |
+|---|---|
+| **Response** | Yield |
+| **Management** | TotalN, RN, SeedingRate |
+| **Remote sensing** | SBI |
+| **Soil** | Sand, Clay, Silt, SOM, BulkDens, pH, SSWC |
+| **Topography** | RelElev, sTPI, TWI, Slope, PlanCurv, ProfCurv, TanCurv, Roughness, TRI, AspNorth, AspEast |
+| **Spatial identifiers** | Site, Year, BlockID, GridID |
+
+### Analytical Role of Each Spatial Level
+
+The three spatial datasets supported different components of the analytical framework:
+
+| Spatial level | Data representation | Primary purpose |
+|---|---|---|
+| **Block** | Treatment observations aggregated within experimental blocks | Observed treatment comparison |
+| **Grid** | Spatially summarized environmental and management predictors | Spatial ML prediction and yield–N response fitting |
+| **Point** | Predictor values extracted within a 3-m radius around yield-monitor observations | ML model development and validation |
+
+The overall spatial workflow can be summarized as:
+
+```text
+Experimental Blocks and Treatment Grids
+                 │
+        ┌────────┼────────┐
+        │        │        │
+        ▼        ▼        ▼
+      Block     Grid     Point
+      data      data      data
+        │        │        │
+        ▼        ▼        ▼
+   Observed    Spatial    ML model
+  treatment      ML     development
+ comparison   prediction     and
+                 and      validation
+              response
+               fitting
+```
+
+This multilevel spatial structure allowed the same on-farm experiment to support **observed treatment evaluation at the block level, spatial prediction and N-response estimation at the grid level, and machine-learning model development and validation at the point level**.
+
+---
+
+## (a) Block and Treatment-Grid Structure
+
+Each experimental block contained multiple treatment grids representing different N-management treatments. Georeferenced yield-monitor observations were assigned to their corresponding:
+
+```text
+Site
+   │
+   ▼
+Block
+   │
+   ▼
+Treatment Grid
+   │
+   ▼
+Yield-monitor points
 
 ---
 
 # 🧩 9. Point-Level Dataset
 
-The extracted spatial variables were merged with cleaned yield observations to construct the point-level dataset used for machine-learning model development and validation.
-
-A typical analysis-ready dataset contains variables such as:
+The extracted spatial variables were merged with cleaned yield observations to construct the point-level dataset used for machine-learning model development and validation. A typical analysis-ready dataset contains variables such as:
 
 ```text
 Site
@@ -334,9 +420,7 @@ Additional site-year or weather variables may be included where required by the 
 
 # 🗂️ 10. Grid-Level Dataset
 
-Predictor variables were also summarized within each retained experimental grid.
-
-The resulting grid-level dataset provides one set of representative predictor values for each grid and is used as an independent spatial dataset for model evaluation and subsequent nitrogen-response simulation.
+Predictor variables were also summarized within each retained experimental grid. The resulting grid-level dataset provides one set of representative predictor values for each grid and is used as an independent spatial dataset for model evaluation and subsequent nitrogen-response simulation.
 
 ```text
 Point-level observations
@@ -354,9 +438,7 @@ Grid-level summaries
 
 # 📐 11. Block-Level Data Preparation
 
-For block-based analyses, edge buffers were removed to reduce contamination between neighboring treatments and machine passes.
-
-The study used approximately:
+For block-based analyses, edge buffers were removed to reduce contamination between neighboring treatments and machine passes. The study used approximately:
 
 ```text
 3–5 m   across the machine swath
