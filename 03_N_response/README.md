@@ -647,11 +647,7 @@ The original on-farm datasets are not distributed with this repository because t
 
 # ➡️ Next Analytical Step
 
-The resulting grid-specific AONR and EONR estimates are subsequently integrated with whole-field and block-level analyses.
-
-See:
-
-[`04_multiscale_analysis`](../04_multiscale_analysis/)
+The resulting grid-specific AONR and EONR estimates are subsequently integrated with whole-field and block-level analyses. See: [`04_multiscale_analysis`](../04_multiscale_analysis/)
 
 ---
 
