@@ -514,11 +514,7 @@ Before passing processed datasets to subsequent analyses, verify that:
 
 # 🔒 Data Availability
 
-The original datasets used in the study are **not included in this repository**.
-
-The datasets are owned by participating farmers and cannot be publicly distributed because of privacy and data-sharing restrictions.
-
-This directory therefore contains **data-processing scripts only**. Users should provide their own appropriately formatted input data when adapting the workflow.
+The original datasets used in the study are **not included in this repository**. The datasets are owned by participating farmers and cannot be publicly distributed because of privacy and data-sharing restrictions. This directory therefore contains **data-processing scripts only**. Users should provide their own appropriately formatted input data when adapting the workflow.
 
 ---
 
