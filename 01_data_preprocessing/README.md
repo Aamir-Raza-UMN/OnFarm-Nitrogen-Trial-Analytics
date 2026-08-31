@@ -42,7 +42,7 @@ Corn grain yield was recorded using combine-mounted yield monitors as georeferen
 - Correction of grain-flow and moisture delays
 - Removal of observations with grain moisture outside **10-33%**
 - Removal of observations collected outside the harvest-speed range of **0.7-8.2 mph**
-- Standardization of grain yield to **150 g kg⁻¹ moisture**
+- Standardization of grain yield to **15.5 % moisture**
 - Removal of yield observations outside the site-year mean ± **3 standard deviations**
 - Assignment of retained yield observations to their corresponding experimental grids and blocks
 
@@ -52,9 +52,7 @@ Yield-monitor preprocessing in the study was performed using **USDA-ARS Yield Ed
 
 # 🚜 2. Nitrogen Management Data
 
-Georeferenced as-applied nitrogen records were compiled for each site-year.
-
-As-applied records were spatially compared with the experimental treatment maps to verify:
+Georeferenced as-applied nitrogen records were compiled for each site-year. As-applied records were spatially compared with the experimental treatment maps to verify:
 
 - Application location
 - Applied N rate
@@ -62,9 +60,7 @@ As-applied records were spatially compared with the experimental treatment maps 
 - Preplant N application
 - Sidedress N application
 
-Invalid or missing application records were excluded before analysis.
-
-Two primary N-management variables were calculated.
+Invalid or missing application records were excluded before analysis. Two primary N-management variables were calculated.
 
 ### Total Nitrogen Rate
 
@@ -110,15 +106,28 @@ SeedingRate
 
 ---
 
-# 🛰️ 4. Remote-Sensing Data
+# 🛰️ 3. Remote-Sensing Data
 
-PlanetScope imagery was used to derive satellite-based information associated with the on-farm experiments.
+Preplant **PlanetScope imagery (3-m spatial resolution)** was used to characterize spatial variation in soil surface properties.
 
-Preplant imagery was used to calculate the **Soil Brightness Index (SBI)**.
+PlanetScope imagery was acquired on **April 12, 2023** for both study sites and **March 20, 2024** for Site 2.
 
-Crop-stage remote-sensing observations were also used in the original experiments to support remote sensing and calibration strip (RSCS)-based variable-rate N recommendations.
+The **Soil Brightness Index (SBI)** was calculated from the red and green reflectance bands to characterize soil surface brightness:
 
-The principal satellite-derived soil feature used in the machine-learning analysis is:
+<p align="center">
+<strong>SBI = √[(Red² + Green²) / 2]</strong>
+</p>
+
+where:
+
+- **Red** = red-band reflectance (665 nm)
+- **Green** = green-band reflectance (565 nm)
+
+SBI was used as a remote-sensing-derived soil predictor in the subsequent machine-learning analysis.
+
+Remote-sensing observations acquired during approximately the **V6–V9 corn growth stages** were also summarized within experimental blocks and grids to support remote sensing and calibration strip (**RSCS**) nitrogen-management treatments.
+
+The primary remote-sensing-derived predictor included in the machine-learning dataset was:
 
 ```text
 SBI
