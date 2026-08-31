@@ -10,9 +10,7 @@ This repository contains the analytical workflow developed for the study:
 
 > **Methods for analyzing on-farm nitrogen trials to support precision management**
 
-The repository provides a reproducible framework for analyzing spatially referenced **on-farm nitrogen (N) experiments** and supporting **precision nitrogen management (PNM)**.
-
-The framework integrates **data preprocessing, machine learning, causal machine learning, agronomic yield–N response modeling, whole-field, block-based, and grid-based analyses, agronomic optimum nitrogen rate (AONR) and economic optimum nitrogen rate (EONR) estimation, and agronomic and economic evaluation of alternative N-management strategies**.
+The repository provides a reproducible framework for analyzing spatially referenced **on-farm nitrogen (N) experiments** and supporting **precision nitrogen management (PNM)**. The framework integrates **data preprocessing, machine learning, causal machine learning, agronomic yield–N response modeling, whole-field, block-based, and grid-based analyses, agronomic optimum nitrogen rate (AONR) and economic optimum nitrogen rate (EONR) estimation, and agronomic and economic evaluation of alternative N-management strategies**.
 
 ---
 
@@ -112,9 +110,7 @@ OnFarm-Nitrogen-Trial-Analytics/
 
 # 📊 1. Data Preprocessing
 
-The [`01_data_preprocessing`](01_data_preprocessing/) folder documents the methodology used to prepare spatially referenced experimental, environmental, and management variables for subsequent analyses.
-
-The preprocessing framework integrates:
+The [`01_data_preprocessing`](01_data_preprocessing/) folder documents the methodology used to prepare spatially referenced experimental, environmental, and management variables for subsequent analyses. The preprocessing framework integrates:
 
 ```text
 Management
@@ -208,25 +204,19 @@ LiDAR-derived terrain attributes include:
 
 ## Remote-Sensing Information
 
-Satellite-derived information includes bare-soil and crop spectral variables used to characterize spatial field variability.
-
-The soil brightness index (SBI) is among the remotely sensed predictors used in the analysis.
+Satellite-derived information includes bare-soil and crop spectral variables used to characterize spatial field variability. The soil brightness index (SBI) is among the remotely sensed predictors used in the analysis.
 
 ---
 
 ## Spatial Data Integration
 
-Cleaned yield-monitor observations and spatial predictors are integrated within the experimental grid structure.
-
-Point-level observations are used for machine-learning model development and validation, whereas predictor information summarized within retained grids is used for independent grid-level analysis.
+Cleaned yield-monitor observations and spatial predictors are integrated within the experimental grid structure. Point-level observations are used for machine-learning model development and validation, whereas predictor information summarized within retained grids is used for independent grid-level analysis.
 
 ---
 
 # 🤖 2. Machine Learning
 
-The [`02_machine_learning`](02_machine_learning/) folder contains the notebooks used to develop the yield-prediction and causal machine-learning models.
-
-Three modeling components are included:
+The [`02_machine_learning`](02_machine_learning/) folder contains the notebooks used to develop the yield-prediction and causal machine-learning models. Three modeling components are included:
 
 ```text
 Individual ML Models
@@ -249,9 +239,7 @@ Four individual machine-learning algorithms are evaluated:
 - **Support Vector Regression (SVR)**
 - **TabTransformer (TabTrans)**
 
-Model hyperparameters are optimized using cross-validation within the model-development dataset.
-
-A held-out validation dataset and independent grid-level dataset are used to evaluate model generalization.
+Model hyperparameters are optimized using cross-validation within the model-development dataset. A held-out validation dataset and independent grid-level dataset are used to evaluate model generalization.
 
 ---
 
@@ -269,9 +257,7 @@ SVR ────────────────┼──► Ridge Meta-Lear
 TabTransformer ─────┘
 ```
 
-Ridge regression is used as the meta-learner to combine predictions from the individual base models.
-
-Agronomic knowledge is incorporated into the modeling workflow to reduce biologically unrealistic yield responses to increasing N rates.
+Ridge regression is used as the meta-learner to combine predictions from the individual base models. Agronomic knowledge is incorporated into the modeling workflow to reduce biologically unrealistic yield responses to increasing N rates.
 
 ---
 
@@ -295,9 +281,7 @@ Covariates
     Other management variables
 ```
 
-Unlike conventional predictive ML, CF-DML estimates heterogeneous N-treatment effects while controlling for observed covariates.
-
-The estimated treatment effects can subsequently be integrated with stacking-model yield predictions to construct spatial yield–N responses.
+Unlike conventional predictive ML, CF-DML estimates heterogeneous N-treatment effects while controlling for observed covariates. The estimated treatment effects can subsequently be integrated with stacking-model yield predictions to construct spatial yield–N responses.
 
 ---
 
@@ -475,9 +459,7 @@ The analysis summarizes:
 - ML-predicted block AONR; and
 - ML-predicted block EONR.
 
-Block-level AONR and EONR are selected from the discrete N-management scenarios evaluated within each local comparison unit.
-
-Observed and model-derived optimum N rates are compared to evaluate whether ML reproduces N-management decisions supported by field observations.
+Block-level AONR and EONR are selected from the discrete N-management scenarios evaluated within each local comparison unit. Observed and model-derived optimum N rates are compared to evaluate whether ML reproduces N-management decisions supported by field observations.
 
 ---
 
@@ -737,35 +719,13 @@ Not every package is required for every notebook.
 
 ## R
 
-R was used in the associated research analysis for statistical procedures and whole-field response analyses.
-
-These statistical analyses are **not distributed as a separate repository folder** in the current public workflow.
+R was used in the associated research analysis for statistical procedures and whole-field response analyses. These statistical analyses are **not distributed as a separate repository folder** in the current public workflow.
 
 ---
 
 ## Spatial Analysis
 
 QGIS and associated geospatial tools were used for spatial processing, raster analysis, terrain-feature extraction, and map development.
-
----
-
-# 🔧 Requirements
-
-Package requirements depend on the analytical component being executed.
-
-A complete environment specification may be provided in:
-
-```text
-requirements.txt
-```
-
-Once available, Python dependencies can be installed using:
-
-```bash
-pip install -r requirements.txt
-```
-
-Users should also review the README within each analytical folder before execution because some components require specialized packages such as PyTorch, Skorch, Optuna, XGBoost, or EconML.
 
 ---
 
@@ -791,31 +751,10 @@ Each analytical folder contains a dedicated `README.md` describing its methodolo
 
 ---
 
-# 🖼️ Figures
-
-The [`Figures`](Figures/) folder contains graphical resources associated with the repository, including institutional and funding logos and other supporting figure materials.
-
-```text
-Figures/
-├── PAC_UMN.png
-├── USDA NIFA.png
-├── USDA_NRCS.png
-├── AFREC.png
-├── MCRPC.png
-└── ...
-```
-
----
 
 # 🔒 Data Availability
 
-The original datasets used in this study are **not included in this repository**.
-
-The data are owned by the participating farmers and are not publicly available because of privacy, confidentiality, and data-sharing restrictions.
-
-This repository therefore distributes the **analytical methodology, notebooks, and computational workflow rather than the original research data**.
-
-Researchers interested in applying the methodology can adapt the notebooks to spatially referenced on-farm experiments containing equivalent input variables.
+The original datasets used in this study are **not included in this repository**. The data are owned by the participating farmers and are not publicly available because of privacy, confidentiality, and data-sharing restrictions. This repository therefore distributes the **analytical methodology, notebooks, and computational workflow rather than the original research data**. Researchers interested in applying the methodology can adapt the notebooks to spatially referenced on-farm experiments containing equivalent input variables.
 
 ---
 
@@ -880,17 +819,13 @@ University of Minnesota | St. Paul, MN 55108, USA
 
 # 🙏 Acknowledgments
 
-We sincerely acknowledge the collaborating farmers and agricultural consultants whose participation made this on-farm research possible.
-
-We particularly thank:
+We sincerely acknowledge the collaborating farmers and agricultural consultants whose participation made this on-farm research possible. We particularly thank:
 
 - **Peter Anthony — Anthony Farm**
 - **Brian Molitor — Molitor Brothers Farm**
 - **Blake Carlson — Molitor Brothers Farm**
 
-We gratefully acknowledge their contribution of **field access, farmer-owned research data, operational support, and practical knowledge** throughout the on-farm experiments.
-
-We also thank members of the **University of Minnesota Precision Agriculture group** for field and data-collection support, including:
+We gratefully acknowledge their contribution of **field access, farmer-owned research data, operational support, and practical knowledge** throughout the on-farm experiments. We also thank members of the **University of Minnesota Precision Agriculture group** for field and data-collection support, including:
 
 - Nicholas Brand
 - Seiya Wakahara
@@ -924,8 +859,4 @@ Funding included support from:
 
 # 📜 License
 
-Code-use and redistribution conditions are provided in the repository `LICENSE` file, when applicable.
-
-The repository license applies only to the distributed **code and documentation**.
-
-**Farmer-owned research data are not distributed under the repository license.**
+Code-use and redistribution conditions are provided in the repository `LICENSE` file, when applicable. The repository license applies only to the distributed **code and documentation**. **Farmer-owned research data are not distributed under the repository license.**
