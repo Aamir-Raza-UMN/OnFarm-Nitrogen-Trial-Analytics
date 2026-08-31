@@ -172,10 +172,8 @@ where:
 ---
 
 # ⛰️ 6. Topographic Data
-
-Topographic variables were derived from **3-m LiDAR digital elevation models (DEMs)**.
-
-Terrain attributes used in the analysis include:
+Topographic attributes were derived from **3-m LiDAR digital elevation models (DEMs)** obtained through **MnTOPO**. DEM data can be accessed from the Minnesota Topographic Data Portal:
+[🔗 MnTOPO – Minnesota Topographic Data Portal](https://mntopo.gis.data.mn.gov/) The following terrain variables were derived from the DEM:
 
 ```text
 RelElev
@@ -201,9 +199,7 @@ RelElev = Elevation - Minimum field elevation
 
 ### Standardized Topographic Position Index
 
-Topographic Position Index (TPI) represents the difference between the elevation of a location and the mean elevation of its surrounding neighborhood.
-
-TPI was standardized using the field-specific standard deviation to obtain:
+Topographic Position Index (TPI) represents the difference between the elevation of a location and the mean elevation of its surrounding neighborhood. TPI was standardized using the field-specific standard deviation to obtain:
 
 ```text
 sTPI
@@ -216,14 +212,12 @@ Topographic Wetness Index (TWI) represents terrain-controlled potential water ac
 ```text
 TWI = ln(A / tanβ)
 ```
-
 where:
 
 - `A` = specific catchment area
 - `β` = local slope angle
 
 ### Aspect Transformation
-
 Because aspect is circular, aspect values were transformed into northness and eastness components:
 
 ```text
